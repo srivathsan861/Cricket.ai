@@ -1,0 +1,92 @@
+stages:
+  download_data:
+    cmd: python scripts/download_ipl_data.py
+    deps:
+      - scripts/download_ipl_data.py
+    outs:
+      - data/raw/matches.csv
+      - data/raw/players.csv
+      - data/raw/deliveries.csv
+    params:
+      - data.seasons
+      - data.source
+
+  preprocess_data:
+    cmd: python scripts/preprocess_data.py
+    deps:
+      - data/raw
+      - scripts/preprocess_data.py
+    outs:
+      - data/processed/matches_clean.csv
+      - data/processed/players_clean.csv
+      - data/processed/merged_data.csv
+    params:
+      - preprocess.min_matches
+      - preprocess.date_range
+
+  feature_engineering:
+    cmd: python ml/training/feature_engineering.py --config configs/feature_config.yaml
+    deps:
+      - data/processed
+      - ml/training/feature_engineering.py
+      - configs/feature_config.yaml
+    outs:
+      - data/features/train_features.csv
+      - data/features/test_features.csv
+      - data/features/feature_names.json
+      - data/features/scaler.pkl
+    params:
+      - features.window_sizes
+      - features.n_features
+
+  train_player_model:
+    cmd: python ml/training/pipelines.py --pipeline player_opponent
+    deps:
+      - data/features
+      - ml/training/pipelines.py
+    outs:
+      - models/player_opponent/model.pkl
+      - models/player_opponent/metrics.json
+    metrics:
+      - models/player_opponent/training_metrics.json:
+          cache: false
+    params:
+      - train.model_type
+      - train.n_estimators
+      - train.learning_rate
+
+  train_team_model:
+    cmd: python ml/training/pipelines.py --pipeline team_selection
+    deps:
+      - data/features
+      - ml/training/pipelines.py
+    outs:
+      - models/team_selection/model.pkl
+      - models/team_selection/metrics.json
+    metrics:
+      - models/team_selection/training_metrics.json:
+          cache: false
+    params:
+      - train.model_type
+      - train.max_depth
+      - train.subsample
+
+  evaluate_models:
+    cmd: python scripts/evaluate_models.py
+    deps:
+      - models
+      - data/features
+      - scripts/evaluate_models.py
+    metrics:
+      - reports/evaluation_report.json:
+          cache: false
+      - reports/feature_importance.png
+
+  register_best_model:
+    cmd: python scripts/register_model.py
+    deps:
+      - models
+      - reports
+      - scripts/register_model.py
+    outs:
+      - mlruns/production_model

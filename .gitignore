@@ -1,0 +1,78 @@
+############################
+# OS
+############################
+.DS_Store
+Thumbs.db
+
+############################
+# IDEs & Editors
+############################
+.idea/
+.vscode/
+*.iml
+
+############################
+# Python / Backend
+############################
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.env
+.env.*
+venv/
+.venv/
+env/
+ENV/
+
+############################
+# FastAPI / Backend runtime
+############################
+*.log
+
+############################
+# Frontend / Node
+############################
+node_modules/
+dist/
+build/
+.cache/
+.vite/
+
+############################
+# ML / Data Science
+############################
+data/
+datasets/
+*.csv
+*.tsv
+*.parquet
+*.h5
+*.pkl
+*.joblib
+*.pt
+*.pth
+*.onnx
+models/
+checkpoints/
+wandb/
+
+############################
+# Jupyter
+############################
+.ipynb_checkpoints/
+
+############################
+# Secrets
+############################
+*.key
+*.pem
+secrets/
+config.yaml
+config.json
+
+############################
+# Temporary
+############################
+tmp/
+temp/

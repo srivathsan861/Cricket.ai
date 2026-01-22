@@ -1,0 +1,76 @@
+# Data parameters
+data:
+  seasons: ["2008-2023"]
+  source: "ipl"
+  min_matches: 10
+  test_size: 0.2
+  random_state: 42
+
+# Preprocessing parameters
+preprocess:
+  date_range:
+    start: "2008-01-01"
+    end: "2023-12-31"
+  handle_missing: "mean"
+  outlier_threshold: 3.0
+
+# Feature engineering parameters
+features:
+  window_sizes: [5, 10, 20]
+  lag_features: [1, 2, 3]
+  n_features: 50
+  selection_method: "mutual_info"
+  interaction_features: true
+  polynomial_features: false
+
+# Training parameters
+train:
+  # Player model
+  player_model:
+    model_type: "xgboost"
+    n_estimators: 200
+    max_depth: 8
+    learning_rate: 0.05
+    subsample: 0.8
+    colsample_bytree: 0.8
+    early_stopping_rounds: 20
+    eval_metric: "mlogloss"
+    
+  # Team model
+  team_model:
+    model_type: "lightgbm"
+    n_estimators: 150
+    max_depth: 10
+    learning_rate: 0.1
+    num_leaves: 31
+    min_child_samples: 20
+    
+  # Transfer model
+  transfer_model:
+    model_type: "catboost"
+    iterations: 300
+    depth: 8
+    learning_rate: 0.03
+    l2_leaf_reg: 3.0
+
+# Evaluation parameters
+evaluation:
+  metrics: ["accuracy", "precision", "recall", "f1", "roc_auc"]
+  cross_validation:
+    cv: 5
+    scoring: "f1_weighted"
+  threshold: 0.5
+
+# MLflow parameters
+mlflow:
+  tracking_uri: "http://localhost:5000"
+  registry_uri: "models:/"
+  experiment_name: "cricket_analytics"
+  model_registry_name: "cricket_models"
+
+# Deployment parameters
+deployment:
+  model_stages: ["Staging", "Production", "Archived"]
+  approval_threshold: 0.8
+  monitoring_interval: 24  # hours
+  retrain_threshold: 0.7  # accuracy drop threshold
